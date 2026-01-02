@@ -1,0 +1,15 @@
+This code is an example of using a semaphore to synchronize access to a shared memory segment between multiple processes. The program creates a shared memory segment to store an array of country structures, and two processes are forked to demonstrate concurrent access to the shared memory.
+
+The `struct country` defines the structure to be used in the shared memory segment, which contains information about a country, including its name, capital city, currency, and population.
+
+The `random_delay()` function introduces a random delay for a random number of nanoseconds using the `nanosleep()` function from the `time.h` library. The delay is used to simulate contention between the two processes.
+
+The `sem_lock()` and `sem_unlock()` functions implement locking and unlocking of the semaphore respectively. The `sem_lock()` function waits on the semaphore until its value is non-negative and then decrements it, while the `sem_unlock()` function increments the semaphore value by one.
+
+The `add_country()` function adds a new country to the shared memory segment's array of countries. It calls `sem_lock()` to acquire the semaphore, modifies the shared memory segment, increments the countries count, and then calls `sem_unlock()` to release the semaphore.
+
+The `do_child()` function is called by the child process and demonstrates how to populate the shared memory segment with data. It calls `add_country()` several times to add new countries to the shared memory segment with random delays between each addition.
+
+The `do_parent()` function is called by the parent process and demonstrates how to read and print the contents of the shared memory segment's array of countries. It calls `sem_lock()` to acquire the semaphore, prints out the number of countries in the array, and then prints out each country's information before calling `sem_unlock()` to release the semaphore.
+
+The main function of the program creates a semaphore with `SEM_ID` as its ID, creates a shared memory segment to store an array of 10 `struct country` elements, forks a child process, and then waits for the child process to finish. After the child process is done, the parent process reads and prints the contents of the shared memory segment. Finally, the program detaches from the shared memory segment and removes the semaphore.
